@@ -26,6 +26,11 @@ not match it, so pi never auto-loads it, but it ships with the package. Extensio
 import it by relative path (`../../lib/<name>.ts`). Prefer this over one extension
 reaching into another's files, so extensions don't depend on each other.
 
+Skill scripts may import from `lib/` too when they share logic with an extension
+(`lib/session-ref.ts`, the pi-sessions ref format). Plain Node runs those `.ts`
+imports through type stripping, so such a module must be dependency-free and use
+only erasable TypeScript (no `enum`, `namespace` or parameter properties).
+
 A `lib/` module is **not a singleton**: pi loads every extension through its own
 jiti instance with the module cache disabled, so each importing extension gets a
 separate copy. Module-level state is therefore per-extension. State that must be

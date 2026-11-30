@@ -4,7 +4,7 @@ import { takeCorpusFlag } from "../config.mjs";
 import { previousWindow, resolveWindow, window } from "../query.mjs";
 import { canonicalKey, parseCsv, parseJiraCsv, rejectedJiraKeys } from "./outcomes.mjs";
 import { displayText } from "./prompts.mjs";
-import { nestedLines } from "./show.mjs";
+import { findListed, nestedLines } from "./show.mjs";
 import { pageRows, statementProblem, uniqueNames } from "./sql.mjs";
 
 process.env.TZ = "UTC";
@@ -29,6 +29,19 @@ test("show lists a script's calls, capped in the outline", () => {
   assert.equal(outline.length, 9);
   assert.equal(outline.at(-1), "    ↳ … 2 more (--level full shows all)");
   assert.deepEqual(nestedLines(undefined, "outline"), []);
+});
+
+test("show finds a listed session by ref or unambiguous id prefix", () => {
+  const listed = [
+    { path: "/a", id: "01a1c59d-aaaa", created: new Date("2026-11-10T09:00:10Z") },
+    { path: "/b", id: "01a1c59d-bbbb", created: new Date("2026-11-10T09:00:40Z") },
+    { path: "/c", id: "7f00", created: new Date("2026-11-10T10:00:00Z") },
+  ];
+  assert.deepEqual(findListed(listed, "S261110-0900b"), { path: "/b", ref: "S261110-0900b" });
+  assert.deepEqual(findListed(listed, "01a1c59d-b"), { path: "/b", ref: "S261110-0900b" });
+  assert.deepEqual(findListed(listed, "7f"), { path: "/c", ref: "S261110-1000" });
+  assert.throws(() => findListed(listed, "01a1c59d"), /more than one session id/);
+  assert.equal(findListed(listed, "S261110-0901"), null);
 });
 
 test("parseCsv handles quotes, escaped quotes, commas and CRLF", () => {

@@ -4,7 +4,6 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { loadCorrections, loadInteractiveTools, loadPromptPatterns, parseJiraProjectKey } from "./config.mjs";
 import {
-  assignRefs,
   classifyPrompt,
   compileTemplate,
   createCopyLedger,
@@ -382,21 +381,6 @@ test("price corrections apply only when the recorded cost used the wrong rates",
   close(priced[2].cost_corrected, 0.0196);
   close(priced[3].cost_corrected, 0.075);
   assert.equal(priced[0].cost_recorded, 0.075);
-});
-
-test("refs are stable, minute-based, and suffixed for same-minute sessions", () => {
-  const refs = assignRefs([
-    { path: "a", id: "9", created: "2026-10-13T10:58:27.475Z" },
-    { path: "b", id: "1", created: "2026-10-13T10:58:59.000Z" },
-    { path: "c", id: "0", created: "2026-10-13T10:58:59.000Z" },
-    { path: "d", id: "5", created: "2026-10-13T10:59:00.000Z" },
-  ]);
-  assert.deepEqual(Object.fromEntries(refs), {
-    a: "S261013-1058",
-    c: "S261013-1058b",
-    b: "S261013-1058c",
-    d: "S261013-1059",
-  });
 });
 
 test("parseWhen reads relative, dated and absolute times", () => {

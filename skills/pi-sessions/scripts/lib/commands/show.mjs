@@ -1,8 +1,9 @@
 import { existsSync, realpathSync } from "node:fs";
 import { resolve as resolvePath } from "node:path";
 import { parseArgs } from "node:util";
+import { assignRefs } from "../../../../../lib/session-ref.ts";
 import { loadCorrections, loadInteractiveTools, loadPromptPatterns, loadTemplates } from "../config.mjs";
-import { assignRefs, extractSession, inferProvider, keyArg, priceUsage, textOf } from "../core.mjs";
+import { extractSession, inferProvider, keyArg, priceUsage, textOf } from "../core.mjs";
 import { hours, indent, localStamp, localTime, money, oneLine, short } from "../format.mjs";
 import { createRepoResolver, inheritedBefore, loadPi, PissError, readSessionFile } from "../load.mjs";
 import { all, findSession, openCorpus } from "../query.mjs";
@@ -34,6 +35,18 @@ const OUTLINE_NESTED_CAP = 8;
 const SUMMARY_CAP = 400;
 const ENTRY_CAP = 100_000;
 
+/** The listed session named by a ref or an unambiguous id prefix, or null. */
+export function findListed(listed, key) {
+  const refs = assignRefs(listed);
+  let hit = listed.find((s) => refs.get(s.path) === key);
+  if (!hit) {
+    const byId = listed.filter((s) => s.id.startsWith(key));
+    if (byId.length > 1) throw new PissError(`"${key}" matches more than one session id; use more characters or the ref`);
+    hit = byId[0];
+  }
+  return hit ? { path: hit.path, ref: refs.get(hit.path) } : null;
+}
+
 async function resolve(key) {
   let row = null;
   let corpus = null;
@@ -62,11 +75,8 @@ async function resolve(key) {
   if (!row) {
     // Not in the corpus (older than its range, or no corpus yet): refs are
     // assigned over every session, so the same ref still resolves.
-    const listed = await pi.SessionManager.listAll();
-    const refs = assignRefs(listed);
-    const hit = listed.find((s) => refs.get(s.path) === key || s.id.startsWith(key));
-    if (!hit) throw new PissError(`no session "${key}"`);
-    row = { path: hit.path, ref: refs.get(hit.path) };
+    row = findListed(await pi.SessionManager.listAll(), key);
+    if (!row) throw new PissError(`no session "${key}"`);
   } else if (!row.ref) {
     const listed = await pi.SessionManager.listAll();
     const hit = listed.find((s) => real(s.path) === row.path);

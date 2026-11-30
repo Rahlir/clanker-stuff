@@ -92,8 +92,6 @@ export function parseWhen(value, now = new Date()) {
   throw new Error(`cannot read time "${value}": use 90d, 2w, 3m, 12h, YYYY-MM-DD, an ISO timestamp, now, or all`);
 }
 
-const pad = (n) => String(n).padStart(2, "0");
-
 /** ISO timestamp of the UTC hour containing `ms`: the active-time bucket key. */
 export function hourStart(ms) {
   const d = new Date(ms);
@@ -107,35 +105,6 @@ function toMs(ts) {
 }
 
 const toIso = (ms) => (ms == null ? null : new Date(ms).toISOString());
-
-/**
- * Stable session refs: `S` + local creation time as YYMMDD-HHMM, with b, c, ...
- * for sessions created in the same minute. Pass every known session, not just
- * the ones in a build range, so a ref never depends on the range.
- */
-export function assignRefs(sessions) {
-  const groups = new Map();
-  for (const s of sessions) {
-    const ms = new Date(s.created).getTime();
-    let base;
-    if (Number.isNaN(ms)) base = `Sx${String(s.id).slice(0, 8)}`;
-    else {
-      const d = new Date(ms);
-      base = `S${String(d.getFullYear()).slice(2)}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`;
-    }
-    if (!groups.has(base)) groups.set(base, []);
-    groups.get(base).push({ path: s.path, id: String(s.id), ms });
-  }
-  const refs = new Map();
-  for (const [base, group] of groups) {
-    group.sort((a, b) => a.ms - b.ms || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-    group.forEach((s, i) => {
-      const suffix = i === 0 ? "" : i < 26 ? String.fromCharCode(97 + i) : `x${i}`;
-      refs.set(s.path, base + suffix);
-    });
-  }
-  return refs;
-}
 
 // ---------------------------------------------------------------------------
 // Prompt templates and skills

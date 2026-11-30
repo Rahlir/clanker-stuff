@@ -2,7 +2,8 @@
 
 import { mkdirSync, realpathSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { assignRefs, createCopyLedger, extractSession, GAP_CAP_MS, inferProvider, priceUsage } from "./core.mjs";
+import { assignRefs } from "../../../../lib/session-ref.ts";
+import { createCopyLedger, extractSession, GAP_CAP_MS, inferProvider, priceUsage } from "./core.mjs";
 import {
   corpusPath,
   jiraProjects,

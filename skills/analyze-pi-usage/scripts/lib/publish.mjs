@@ -2,7 +2,7 @@
 // written next to it. Pure: the CLI (scripts/render.mjs) does the I/O.
 
 // A session ref: local creation time, or Sx and the id's start when the
-// session's creation time is unreadable (see pi-sessions' assignRefs).
+// session's creation time is unreadable (see assignRefs in lib/session-ref.ts).
 export const SESSION_REF = /^S(?:\d{6}-\d{4}|x[0-9a-z-]{1,8})[a-z0-9]*$/;
 const REF = SESSION_REF;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;

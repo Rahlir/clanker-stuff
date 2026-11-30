@@ -24,6 +24,9 @@ range from scratch, so build only when:
 A skill whose workflow builds first (analyze-pi-usage does) overrides this
 list: build before any other command.
 
+`piss show` never needs a build: it reads any session by ref, id prefix or file
+path, also with no corpus or one older than the session.
+
 ```bash
 scripts/piss.mjs build              # sessions active in the last 90 days, ~5 s
 scripts/piss.mjs build --since all  # all history, for older questions (~10 s)
