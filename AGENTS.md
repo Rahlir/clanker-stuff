@@ -74,6 +74,13 @@ rather than by the dock, so they skip `viewportBudget` but still need
 `windowLines`, since pi clips an overlay past its box too. Worked examples:
 `lib/annotator.ts` (overlay) and `extensions/mr-review/post-tui.ts` (docked).
 
+## Footer statuses
+
+pi renders every extension's `ctx.ui.setStatus` text on one footer line, joined
+by a bare space with padding stripped. Build status text with `footerSegment`
+from `lib/footer-status.ts` (`label value │`) so entries stay apart; use `·`
+only between parts of one entry.
+
 ## Extensions: no build step
 
 pi loads TypeScript extensions directly; there is no compile step. After editing `index.ts`, run `/reload` in pi to pick up the change.
