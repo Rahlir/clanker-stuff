@@ -188,6 +188,21 @@ A paragraph of three sentences usually reads better than ten nested
 bullets. Use bullets for genuinely list-shaped content (options,
 drivers, consequences). Do not nest bullets more than one level.
 
+### Name code by role unless the name is the decision
+
+An ADR outlives the code layout. A package path or function name quoted in
+it goes stale at the next rename while the decision still holds, and nobody
+updates ADRs during a rename. Quote an identifier only when it is part of
+what was decided: a layer name, a public route, a directory convention.
+Otherwise describe the thing by its role and leave the name to the code or
+the design doc.
+
+- Goes stale: "The import functions live in `application/profiles/`."
+- Holds: "The import functions live in the package of the model's other
+  write functions."
+
+The test: would renaming it change the decision? If not, do not quote it.
+
 ### Write Compliance rules an agent can enforce
 
 The `Compliance` section is the most agent-actionable part of an ADR.
@@ -196,6 +211,9 @@ Good rules name a thing and a constraint:
 - "Imports of `@/services/managementApi` are forbidden outside `services/`."
 - "Filter state lives in a Pinia store, never in component-local refs."
 - "All money values cross service boundaries as `MinorUnits`, never `float`."
+
+A rule can name a thing by its role. Quote an exact identifier only when
+the rule is about that identifier (see the previous rule).
 
 If you cannot state a rule that crisply, drop the section. Vague
 compliance guidance is worse than none because it gets quoted out of
