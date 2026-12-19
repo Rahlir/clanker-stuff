@@ -1,7 +1,7 @@
 # pi session-ref Extension
 
 Shows the session's [pi-sessions](../../skills/pi-sessions/SKILL.md) ref in the
-footer as `ref S261113-1850`, and `/copy-session-ref` copies it to the
+footer as `ref S261113-1850 │`, and `/copy-session-ref` copies it to the
 clipboard. Give it to another session (for example `/check-swarm-findings
 S261113-1850`) and that session reads the transcript with `piss show <ref>`,
 with no corpus build and no search.

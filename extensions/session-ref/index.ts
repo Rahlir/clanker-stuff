@@ -11,6 +11,8 @@ import { join } from "node:path";
 
 import { copyToClipboard, type ExtensionAPI, type ExtensionContext, getAgentDir } from "@earendil-works/pi-coding-agent";
 
+import { footerSegment } from "../../lib/footer-status.ts";
+
 import { currentRef } from "./ref.ts";
 
 const STATUS_KEY = "session-ref";
@@ -26,8 +28,10 @@ export default function (pi: ExtensionAPI) {
     const file = ctx.sessionManager.getSessionFile();
     if (!ctx.hasUI || !header || !file) return undefined;
     const ref = await currentRef(join(getAgentDir(), "sessions"), file, header);
-    // pi joins statuses with a bare space; the label keeps the ref apart from its neighbor.
-    if (live) ctx.ui.setStatus(STATUS_KEY, ctx.ui.theme.fg("dim", `ref ${ref}`));
+    if (live) {
+      const theme = ctx.ui.theme;
+      ctx.ui.setStatus(STATUS_KEY, footerSegment(theme, "ref", theme.fg("dim", ref)));
+    }
     return ref;
   };
 
